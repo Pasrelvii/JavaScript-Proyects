@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clicker Game</title>
+</head>
+<body align="center">
+    <h1>TEST 1/5</h1>
+<nav>
+        <ul>
+         <li><a href="index.html">No. 1 - Clicker</a></li>
+         <li><a href="test2.html">No. 2 - Simulador de Temperatura</a></li>
+         <li><a href="test3.html">No. 3 - Tareas Categorizadas</a></li>
+         <li><a href="test4.html">No. 4 - Quiz</a></li>
+         <li><a href="test5.html">No. 5 - Registración</a></li>
+        </ul>
+    </nav>
+<h2>💰 Coin Clicker</h2>
+
+<p id="count" style="font-size:40px;">0</p>
+
+<button onclick="increaseCount()">+1 Coin</button>
+<button onclick="buyAutoClicker()">Buy Auto (+1/sec) | Cost: 10</button>
+<button onclick="resetCount()">Reset</button>
+
+<p id="status"></p>
+
+<script>
+// Game state
+let count = 0;
+let autoClickers = 0;
+let autoClickerCost = 10;
+
+// Update UI
+function updateCount() {
+  document.getElementById("count").innerHTML = count;
+  document.getElementById("status").innerHTML =
+    "Auto Clickers: " + autoClickers + " | Next Cost: " + autoClickerCost;
+}
+
+// Manual click
+function increaseCount() {
+  count++;
+  updateCount();
+}
+
+// Buy auto clicker
+function buyAutoClicker() {
+  if (count >= autoClickerCost) {
+    count -= autoClickerCost;
+    autoClickers++;
+    autoClickerCost = Math.floor(autoClickerCost * 1.5); // increase price
+    updateCount();
+  } else {
+    alert("Not enough coins!");
+  }
+}
+
+// Auto click every second
+setInterval(() => {
+  count += autoClickers;
+  updateCount();
+}, 1000);
+
+// Reset game
+function resetCount() {
+  count = 0;
+  autoClickers = 0;
+  autoClickerCost = 10;
+  updateCount();
+}
+
+// Save game
+function saveGame() {
+  localStorage.setItem("count", count);
+  localStorage.setItem("autoClickers", autoClickers);
+  localStorage.setItem("autoClickerCost", autoClickerCost);
+}
+
+// Load game
+function loadGame() {
+  let savedCount = localStorage.getItem("count");
+  let savedAuto = localStorage.getItem("autoClickers");
+  let savedCost = localStorage.getItem("autoClickerCost");
+
+  if (savedCount !== null) count = Number(savedCount);
+  if (savedAuto !== null) autoClickers = Number(savedAuto);
+  if (savedCost !== null) autoClickerCost = Number(savedCost);
+
+  updateCount();
+}
+
+// Auto-save every 5 seconds
+setInterval(saveGame, 5000);
+
+// Load on start
+window.onload = loadGame;
+
+</script>
+
+</body>
+</html>

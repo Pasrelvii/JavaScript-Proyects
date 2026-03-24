@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cuarto testeoo</title>
+</head>
+<body align="center">
+    <h1>TEST 5/5</h1>
+<nav>
+        <ul>
+         <li><a href="index.html">No. 1 - Clicker</a></li>
+         <li><a href="test2.html">No. 2 - Simulador de Temperatura</a></li>
+         <li><a href="test3.html">No. 3 - Tareas Categorizadas</a></li>
+         <li><a href="test4.html">No. 4 - Quiz</a></li>
+         <li><a href="test5.html">No. 5 - Registración</a></li>
+        </ul>
+    </nav>
+<h2>Registración con Validación</h2>
+
+<style>
+input {
+  padding: 8px;
+  width: 260px;
+  margin-bottom: 4px;
+}
+.error {
+  color: red;
+  margin: 0;
+}
+.ok {
+  color: green;
+  margin: 0;
+}
+.field {
+  margin-bottom: 12px;
+}
+</style>
+
+<h2>Sign Up</h2>
+
+<form id="signupForm">
+
+<div class="field">
+  <label>Name:</label><br>
+  <input id="name" type="text" placeholder="Your name">
+  <p id="nameError" class="error"></p>
+</div>
+
+<div class="field">
+  <label>Email:</label><br>
+  <input id="email" type="text" placeholder="name@example.com">
+  <p id="emailError" class="error"></p>
+</div>
+
+<div class="field">
+  <label>Password:</label><br>
+  <input id="password" type="password" placeholder="Min 8 characters">
+  <button type="button" id="togglePass">👁️</button>
+  <p id="passwordError" class="error"></p>
+</div>
+
+<div class="field">
+  <label>Confirm Password:</label><br>
+  <input id="confirm" type="password" placeholder="Repeat password">
+  <p id="confirmError" class="error"></p>
+</div>
+
+<p><button type="submit">Crear Cuenta</button></p>
+
+<h3>👥 Cuentas guardadas</h3>
+<ul id="accountsList"></ul>
+<button id="btnDeleteAll">Borrar Todas</button>
+
+</form>
+
+<p id="result"></p>
+
+<script>
+// Elements
+const form = document.getElementById("signupForm");
+const nameInput = document.getElementById("name");
+const emailInput = document.getElementById("email");
+const passInput = document.getElementById("password");
+const confirmInput = document.getElementById("confirm");
+
+const nameError = document.getElementById("nameError");
+const emailError = document.getElementById("emailError");
+const passError = document.getElementById("passwordError");
+const confirmError = document.getElementById("confirmError");
+
+const result = document.getElementById("result");
+const togglePass = document.getElementById("togglePass");
+
+
+function showError(el, message) {
+  el.innerHTML = message;
+  el.className = "error";
+}
+
+function showOK(el) {
+  el.innerHTML = "OK";
+  el.className = "ok";
+}
+
+function validateName() {
+  let value = nameInput.value.trim();
+  if (value.length < 2) {
+    showError(nameError, "Name must be at least 2 characters.");
+    return false;
+  }
+  showOK(nameError);
+  return true;
+}
+
+function validateEmail() {
+  let value = emailInput.value.trim();
+  if (!(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))) {
+    showError(emailError, "Enter a valid email.");
+    return false;
+  }
+  showOK(emailError);
+  return true;
+}
+
+function validatePassword() {
+  let value = passInput.value;
+  if (value.length < 8) {
+    showError(passError, "Min 8 characters.");
+    return false;
+  }
+  showOK(passError);
+  return true;
+}
+
+function validateConfirm() {
+  let pass = passInput.value;
+  let confirm = confirmInput.value;
+
+  if (confirm === "") {
+    showError(confirmError, "Confirm your password.");
+    return false;
+  }
+  if (confirm !== pass) {
+    showError(confirmError, "Passwords do not match.");
+    return false;
+  }
+  showOK(confirmError);
+  return true;
+}
+
+function validateForm() {
+  return (
+    validateName() &&
+    validateEmail() &&
+    validatePassword() &&
+    validateConfirm()
+  );
+}
+
+
+togglePass.addEventListener("click", function () {
+  passInput.type = passInput.type === "password" ? "text" : "password";
+});
+
+
+
+nameInput.addEventListener("input", validateName);
+emailInput.addEventListener("input", validateEmail);
+passInput.addEventListener("input", validatePassword);
+confirmInput.addEventListener("input", validateConfirm);
+
+
+form.addEventListener("submit", function (event) {
+  event.preventDefault();
+
+  result.innerHTML = "";
+
+  if (validateForm()) {
+
+    let accounts = JSON.parse(localStorage.getItem("accounts")) || [];
+
+    // 🚫 evitar emails duplicados
+    if (accounts.some(acc => acc.email === emailInput.value)) {
+      result.innerHTML = "❌ Email already exists.";
+      result.className = "error";
+      return;
+    }
+
+    accounts.push({
+      name: nameInput.value,
+      email: emailInput.value,
+      password: passInput.value
+    });
+
+    localStorage.setItem("accounts", JSON.stringify(accounts));
+
+    result.innerHTML = "✅ Account created!";
+    result.className = "ok";
+
+    form.reset();
+    displayAccounts();
+
+  } else {
+    result.innerHTML = "❌ Fix the errors.";
+    result.className = "error";
+  }
+});
+
+// =======================
+// ACCOUNTS SYSTEM
+// =======================
+
+function displayAccounts() {
+  let list = document.getElementById("accountsList");
+  let accounts = JSON.parse(localStorage.getItem("accounts")) || [];
+
+  let html = "";
+
+  for (let i = 0; i < accounts.length; i++) {
+    html += `
+      <li>
+        👤 ${accounts[i].name}
+        <button onclick="loginAccount(${i})">Login</button>
+        <button onclick="deleteAccount(${i})">X</button>
+      </li>
+    `;
+  }
+
+  list.innerHTML = html;
+}
+
+// LOGIN
+function loginAccount(i) {
+  let accounts = JSON.parse(localStorage.getItem("accounts")) || [];
+
+  let inputPass = prompt("Enter password:");
+
+  if (inputPass === accounts[i].password) {
+    alert("✅ Welcome " + accounts[i].name);
+  } else {
+    alert("❌ Incorrect password");
+  }
+}
+
+// DELETE
+function deleteAccount(i) {
+  let accounts = JSON.parse(localStorage.getItem("accounts")) || [];
+
+  accounts.splice(i, 1);
+
+  localStorage.setItem("accounts", JSON.stringify(accounts));
+  displayAccounts();
+}
+
+window.onload = function () {
+  displayAccounts();
+};
+
+document.getElementById("btnDeleteAll")
+  .addEventListener("click", deleteAllAccounts);
+
+function deleteAllAccounts() {
+  if (confirm("Estas seguro?")) {
+    localStorage.removeItem("accounts"); // borra solo las cuentas
+    displayAccounts(); // refresca la lista
+    alert("Todas las cuentas fueron eliminadas ✅");
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cuarto testeoo</title>
+</head>
+<body align="center">
+    <h1>TEST 4/5</h1>
+<nav>
+        <ul>
+         <li><a href="index.html">No. 1 - Clicker</a></li>
+         <li><a href="test2.html">No. 2 - Simulador de Temperatura</a></li>
+         <li><a href="test3.html">No. 3 - Tareas Categorizadas</a></li>
+         <li><a href="test4.html">No. 4 - Quiz</a></li>
+         <li><a href="test5.html">No. 5 - Registración</a></li>
+        </ul>
+    </nav>
+<h2>Quiz!</h2>
+<style>
+.modal-overlay {
+  display: none;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.modal-overlay.show {
+  display: block;
+}
+
+.modal-box {
+  background: white;
+  width: 90%;
+  max-width: 400px;
+  margin: 100px auto;
+  padding: 20px;
+  border-radius: 10px;
+  position: relative;
+}
+
+.modal-close {
+  position: absolute;
+  right: 12px;
+  top: 8px;
+  font-size: 24px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body align="center">
+
+<h1>🧠 Mini Quiz</h1>
+
+<button id="openBtn">Start Quiz</button>
+<button id="restartBtn" style="display:none;">Restart Quiz</button>
+
+<div id="modal" class="modal-overlay">
+  <div class="modal-box">
+    <button id="closeBtn" class="modal-close">×</button>
+
+    <h3 id="question">Question</h3>
+
+    <button onclick="checkAnswer(0)">Option 1</button><br><br>
+    <button onclick="checkAnswer(1)">Option 2</button><br><br>
+    <button onclick="checkAnswer(2)">Option 3</button>
+
+    <p id="result"></p>
+  </div>
+</div>
+<script>
+const modal = document.getElementById("modal");
+const openBtn = document.getElementById("openBtn");
+const closeBtn = document.getElementById("closeBtn");
+const restartBtn = document.getElementById("restartBtn");
+
+// Preguntaas
+let questions = [
+  {
+    q: "¿Cuánto es 2 + 2?",
+    options: ["3", "4", "5"],
+    correct: 1
+  },
+  {
+    q: "¿Cuál es la capital de Francia?",
+    options: ["Madrid", "París", "Roma"],
+    correct: 1
+  },
+  {
+    q: "¿Qué lenguaje se usa en esta web?",
+    options: ["Python", "JavaScript", "C++"],
+    correct: 1
+  }
+];
+
+let current = 0;
+let score = 0;
+
+// Abrir modal
+function openModal() {
+  modal.classList.add("show");
+  restartQuiz(); // empieza limpio
+}
+
+// Cerrar modal
+function closeModal() {
+  modal.classList.remove("show");
+}
+
+// Cargar pregunta
+function loadQuestion() {
+  let q = questions[current];
+
+  document.getElementById("question").innerHTML = q.q;
+
+  let buttons = document.querySelectorAll(".modal-box button");
+
+  // Saltamos el botón de cerrar (X)
+  buttons[1].innerHTML = q.options[0];
+  buttons[2].innerHTML = q.options[1];
+  buttons[3].innerHTML = q.options[2];
+}
+
+// Verificar respuesta
+function checkAnswer(i) {
+  let q = questions[current];
+
+  if (i === q.correct) {
+    document.getElementById("result").innerHTML = "✅ Correcto!";
+    score++;
+  } else {
+    document.getElementById("result").innerHTML = "❌ Incorrecto!";
+  }
+
+  setTimeout(() => {
+    current++;
+
+    if (current < questions.length) {
+      loadQuestion();
+      document.getElementById("result").innerHTML = "";
+    } else {
+      document.getElementById("question").innerHTML = "🎉 ¡Quiz terminado!";
+      document.getElementById("result").innerHTML =
+        "Puntuación: " + score + " / " + questions.length;
+
+      restartBtn.style.display = "inline";
+    }
+  }, 1500);
+}
+
+// Reiniciar quiz
+function restartQuiz() {
+  current = 0;
+  score = 0;
+
+  restartBtn.style.display = "none";
+  document.getElementById("result").innerHTML = "";
+
+  loadQuestion();
+}
+
+// Eventos
+openBtn.addEventListener("click", openModal);
+closeBtn.addEventListener("click", closeModal);
+restartBtn.addEventListener("click", restartQuiz);
+
+// Cerrar haciendo clic fuera
+modal.addEventListener("click", function (event) {
+  if (event.target === modal) {
+    closeModal();
+  }
+});
+
+// Cerrar con tecla ESC
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape") {
+    closeModal();
+  }
+});
+</script>
+
+</body>
+</html>

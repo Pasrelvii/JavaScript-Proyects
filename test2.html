@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperature gaame!</title>
+</head>
+<body align="center">
+    <h1>TEST 2/5</h1>
+<nav>
+        <ul>
+         <li><a href="index.html">No. 1 - Clicker</a></li>
+         <li><a href="test2.html">No. 2 - Simulador de Temperatura</a></li>
+         <li><a href="test3.html">No. 3 - Tareas Categorizadas</a></li>
+         <li><a href="test4.html">No. 4 - Quiz</a></li>
+         <li><a href="test5.html">No. 5 - Registración</a></li>
+        </ul>
+    </nav>
+<h2>🌡️ Temperature Simulator</h2> 
+
+<p id="count" style="font-size:40px;">20°C</p>
+
+<button id="btnPlus">Increase 🌡️</button>
+<button id="btnMinus">Decrease ❄️</button>
+<button id="btnReset">Reset</button>
+<button id="btnSave">Save</button>
+<button id="btnLoad">Load</button>
+
+<script>
+// Add event listeners
+document.getElementById("btnPlus").addEventListener("click", increaseCount);
+document.getElementById("btnMinus").addEventListener("click", decreaseCount);
+document.getElementById("btnReset").addEventListener("click", resetCount);
+document.getElementById("btnSave").addEventListener("click", saveCount);
+document.getElementById("btnLoad").addEventListener("click", loadCount);
+
+// Temperature value (starting at 20°C)
+let count = 20;
+
+// Load on start
+loadCount();
+
+// Update display
+function updateCount() {
+  let text = count + "°C";
+
+  // Add temperature status
+  if (count <= 10) {
+    text += " ❄️ Freezing";
+  } else if (count <= 20) {
+    text += " 🧥 Cold";
+  } else if (count <= 30) {
+    text += " 😎 Comfortable";
+  } else {
+    text += " 🔥 Hot";
+  }
+
+  let el = document.getElementById("count");
+  el.innerHTML = text;
+
+  // Change color based on temperature
+  if (count <= 10) {
+    el.style.color = "blue";
+  } else if (count <= 20) {
+    el.style.color = "cyan";
+  } else if (count <= 30) {
+    el.style.color = "green";
+  } else {
+    el.style.color = "red";
+  }
+}
+
+// Increase temperature
+function increaseCount() {
+  if (count < 50) { // max limit
+    count++;
+    updateCount();
+  }
+}
+
+// Decrease temperature
+function decreaseCount() {
+  if (count > -10) { // min limit
+    count--;
+    updateCount();
+  }
+}
+
+// Reset
+function resetCount() {
+  count = 20;
+  updateCount();
+}
+
+// Save
+function saveCount() {
+  localStorage.setItem("temperature", count);
+}
+
+// Load
+function loadCount() {
+  let saved = localStorage.getItem("temperature");
+  if (saved !== null) {
+    count = Number(saved);
+  }
+  updateCount();
+}
+</script>
+</body>
+</html>
